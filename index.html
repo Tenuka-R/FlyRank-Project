@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranking the Refresh Backlog — A Content Opportunity Scoring Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F2F1EC;
+    --paper-raise:#FBFAF7;
+    --ink:#181B1D;
+    --muted:#6C6A61;
+    --line:#D9D6CC;
+    --signal:#1F6F5C;
+    --signal-soft:#E4EFEA;
+    --decline:#9C3826;
+    --decline-soft:#F3E4DF;
+    --opportunity:#B8862B;
+    --opportunity-soft:#F5EDDC;
+    --max:760px;
+    --wide:1040px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Public Sans",-apple-system,sans-serif;
+    font-size:17px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background: var(--opportunity-soft); }
+  a{ color:var(--signal); text-decoration-thickness:1px; text-underline-offset:2px; }
+  a:focus-visible, button:focus-visible, .rank-item:focus-visible{
+    outline:2px solid var(--signal); outline-offset:3px;
+  }
+  h1,h2,h3{
+    font-family:"Fraunces",Georgia,serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{ font-family:"IBM Plex Mono",monospace; }
+  .wrap{ max-width:var(--max); margin:0 auto; padding:0 24px; }
+  .wrap-wide{ max-width:var(--wide); margin:0 auto; padding:0 24px; }
+
+  /* ---------- header / nav ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    background:rgba(242,241,236,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:var(--wide); margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px; flex-wrap:wrap;
+  }
+  .brand{ font-family:"IBM Plex Mono",monospace; font-size:13px; letter-spacing:0.06em; color:var(--muted); }
+  .brand strong{ color:var(--ink); }
+  nav.toc{ display:flex; gap:18px; flex-wrap:wrap; }
+  nav.toc a{
+    font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--muted);
+    text-decoration:none; letter-spacing:0.03em;
+  }
+  nav.toc a:hover{ color:var(--signal); }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:64px 0 48px; border-bottom:1px solid var(--line); }
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace; font-size:12.5px; letter-spacing:0.08em;
+    color:var(--muted); text-transform:uppercase; margin-bottom:18px; display:block;
+  }
+  .hero h1{ font-size:clamp(32px,5vw,50px); line-height:1.08; margin-bottom:22px; max-width:15ch; }
+  .hero .dek{ font-size:19px; color:#3E3C36; max-width:62ch; margin-bottom:36px; }
+  .stat-reveal{
+    display:flex; gap:0; border:1px solid var(--line); background:var(--paper-raise);
+    overflow:hidden; margin-bottom:14px;
+  }
+  .stat-cell{ flex:1; padding:22px 24px; }
+  .stat-cell + .stat-cell{ border-left:1px solid var(--line); }
+  .stat-cell .stat-label{ font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:0.05em; color:var(--muted); text-transform:uppercase; display:block; margin-bottom:8px;}
+  .stat-cell .stat-num{ font-family:"IBM Plex Mono",monospace; font-size:38px; font-weight:600; line-height:1; }
+  .stat-cell.decline .stat-num{ color:var(--decline); }
+  .stat-cell.signal .stat-num{ color:var(--signal); }
+  .stat-caption{ font-size:13.5px; color:var(--muted); }
+
+  /* ---------- sections ---------- */
+  section{ padding:56px 0; border-bottom:1px solid var(--line); }
+  section:last-of-type{ border-bottom:none; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:26px; }
+  .section-num{
+    font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--opportunity);
+    border:1px solid var(--opportunity); border-radius:3px; padding:2px 7px; flex-shrink:0;
+  }
+  h2{ font-size:26px; }
+  h3{ font-size:18px; margin:28px 0 10px; }
+  p{ margin:0 0 16px; }
+  p:last-child{ margin-bottom:0; }
+  .lede{ font-size:18px; color:#3E3C36; }
+  ul,ol{ padding-left:22px; margin:0 0 16px; }
+  li{ margin-bottom:8px; }
+  .callout{
+    background:var(--paper-raise); border:1px solid var(--line); border-left:3px solid var(--opportunity);
+    padding:16px 20px; font-size:15.5px; color:#3E3C36; margin:20px 0;
+  }
+  .callout strong{ color:var(--ink); }
+
+  /* ---------- rank badges (signature element) ---------- */
+  .rank-list{ list-style:none; padding:0; margin:0; }
+  .rank-item{
+    display:flex; gap:16px; align-items:flex-start;
+    padding:16px 0; border-top:1px solid var(--line);
+  }
+  .rank-item:first-child{ border-top:none; }
+  .rank-badge{
+    font-family:"IBM Plex Mono",monospace; font-size:13px; font-weight:600;
+    width:30px; height:30px; flex-shrink:0; border:1px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; margin-top:2px;
+  }
+  .rank-body strong{ display:block; margin-bottom:3px; font-family:"Public Sans"; }
+  .rank-body span{ color:var(--muted); font-size:15px; }
+
+  /* ---------- data table ---------- */
+  table{ width:100%; border-collapse:collapse; font-size:14px; margin:18px 0; }
+  caption{ text-align:left; font-size:13px; color:var(--muted); margin-bottom:8px; font-family:"IBM Plex Mono",monospace; }
+  th,td{ text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); }
+  th{
+    font-family:"IBM Plex Mono",monospace; font-size:11px; text-transform:uppercase;
+    letter-spacing:0.04em; color:var(--muted); font-weight:500; white-space:nowrap;
+  }
+  td{ font-family:"IBM Plex Mono",monospace; font-size:13px; white-space:nowrap; }
+  td.reason{ font-family:"Public Sans"; white-space:normal; }
+  .table-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  tr.hl td{ background: var(--opportunity-soft); }
+
+  .metric-table td:nth-child(2),.metric-table td:nth-child(3){ font-weight:600; }
+  .metric-table td.win{ color:var(--signal); }
+  .metric-table td.lose{ color:var(--decline); }
+
+  /* ---------- figures ---------- */
+  figure{ margin:28px 0; }
+  figure img{ width:100%; height:auto; border:1px solid var(--line); background:var(--paper-raise); display:block; }
+  figcaption{ font-size:13.5px; color:var(--muted); margin-top:10px; }
+
+  /* ---------- limitations chips ---------- */
+  .limit-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:22px 0; }
+  .limit-card{ border:1px solid var(--line); background:var(--paper-raise); padding:16px 18px; }
+  .limit-card .tag{
+    font-family:"IBM Plex Mono",monospace; font-size:11px; text-transform:uppercase;
+    letter-spacing:0.05em; color:var(--decline); display:block; margin-bottom:8px;
+  }
+  .limit-card p{ font-size:14.5px; margin:0; color:#3E3C36; }
+  @media(max-width:640px){ .limit-grid{ grid-template-columns:1fr; } }
+
+  /* ---------- footer ---------- */
+  footer{ padding:48px 0 80px; }
+  footer .wrap p{ font-size:14px; color:var(--muted); }
+  .repro-list{ list-style:none; padding:0; margin:20px 0; }
+  .repro-list li{ display:flex; gap:10px; padding:10px 0; border-top:1px solid var(--line); font-size:14.5px; }
+  .repro-list li:first-child{ border-top:none; }
+  .repro-list .k{ font-family:"IBM Plex Mono",monospace; color:var(--muted); min-width:120px; flex-shrink:0; }
+  .credit{
+    margin-top:36px; padding-top:24px; border-top:1px solid var(--line);
+    font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--muted);
+  }
+
+  @media (max-width:640px){
+    .stat-reveal{ flex-direction:column; }
+    .stat-cell + .stat-cell{ border-left:none; border-top:1px solid var(--line); }
+    nav.toc{ display:none; }
+    .hero{ padding:44px 0 36px; }
+    section{ padding:40px 0; }
+  }
+
+  @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="brand"><strong>Search Intelligence</strong> · Capstone Paper</span>
+    <nav class="toc">
+      <a href="#data">Data</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#limits">Limits</a>
+      <a href="#recs">Recommendations</a>
+      <a href="#repro">Reproducibility</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Refresh &amp; Content Opportunity Scoring</span>
+    <h1>Ranking the refresh backlog: a model that finds real growth, not just old pages</h1>
+    <p class="dek">A hand-written scoring rule and a trained model were both asked to rank a large backlog of underperforming pages. Only one of them found pages that actually grew afterward.</p>
+
+    <div class="stat-reveal">
+      <div class="stat-cell decline">
+        <span class="stat-label">Baseline rule · top 10</span>
+        <span class="stat-num mono">0%</span>
+      </div>
+      <div class="stat-cell signal">
+        <span class="stat-label">Trained model · top 10</span>
+        <span class="stat-num mono">50%</span>
+      </div>
+    </div>
+    <p class="stat-caption">Share of each method's top-10 picks that showed any real click growth the following month, measured on 15 clients held out entirely from training.</p>
+  </div>
+</header>
+
+<main>
+
+  <section id="abstract">
+    <div class="wrap">
+      <div class="section-head"><span class="section-num">§01</span><h2>Abstract</h2></div>
+      <p class="lede">Content teams accumulate far more underperforming pages than they can act on. This work asks whether a page's search signals — ranking position, click-through rate, traffic volume, and staleness — can be used to rank that backlog by real refresh opportunity, and whether a trained model can do this better than a simple hand-written rule. Using pseudonymized Search Console and Analytics data from the FlyRank warehouse, a gradient-boosted regression model was trained to predict next-month click growth from current-month signals, validated on 15 clients never seen during training. The baseline rule's top-ranked pages showed almost no real growth (0–5% precision across thresholds); the trained model's top-ranked pages showed real growth 3–10× more often. The result is a ranked, reason-coded action list — not a proof that refreshing causes growth, but decision-support evidence for prioritizing where to look first.</p>
+    </div>
+  </section>
+
+  <section id="intro">
+    <div class="wrap">
+      <div class="section-head"><span class="section-num">§02</span><h2>The question</h2></div>
+      <p>Which underperforming content pages should be prioritized for a refresh, and how much click growth can realistically be expected if a team gets to them?</p>
+      <p>A content team managing hundreds or thousands of pages cannot refresh all of them at once. What they need is not a longer list — it's an <em>ordered</em> one, with a reason attached to each pick, tested against what actually happened rather than trusted on intuition alone.</p>
+      <div class="callout"><strong>The decision this supports:</strong> given a pile of pages that look stale or underperforming, which ones are worth a team's limited time first — and does the method used to rank them actually hold up against real outcomes?</div>
+    </div>
+  </section>
+
+  <section id="data">
+    <div class="wrap">
+      <div class="section-head"><span class="section-num">§03</span><h2>Data</h2></div>
+      <p>This work uses the <strong>FlyRank Internship Warehouse</strong>, a gated, pseudonymized Hugging Face dataset built on Google Search Console and Google Analytics 4 data, structured as a star schema.</p>
+      <h3>Tables used</h3>
+      <ul>
+        <li><span class="mono">fact_content_daily_performance</span> — daily search performance (impressions, clicks, average position) per content item, per client.</li>
+        <li><span class="mono">dim_content</span> — static content attributes (word count, content type, last-updated date).</li>
+      </ul>
+      <h3>Date windows</h3>
+      <p>Monthly partitions span January 2025 through June 2026. Training and validation used month-pairs from January 2025 through May 2026, pooled across 45 training clients and 15 held-out validation clients. <strong>June 2026 is reserved as a sealed test window</strong> and was not used anywhere in feature development, training, or validation.</p>
+      <h3>Exclusions</h3>
+      <ul>
+        <li>Rows without available Search Console data were excluded — click, impression, and position metrics are not meaningful without it. This means the analysis reflects GSC-connected, reporting content only, not a client's full content population.</li>
+        <li>Query-level data was excluded to keep one consistent grain (one content item, one time period) throughout.</li>
+        <li>Click-through rate was only trusted above a 20-impression floor; below that, CTR is statistical noise, not a signal.</li>
+      </ul>
+      <p>All client, content, query, and URL identifiers are pseudonymized hashes provided by the dataset. No real client names, domains, URLs, or private queries appear anywhere in this work.</p>
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="wrap">
+      <div class="section-head"><span class="section-num">§04</span><h2>Methodology</h2></div>
+
+      <h3>Assumptions</h3>
+      <ul>
+        <li>A page's search signals in a given month contain enough information to anticipate whether it gains or loses clicks the next month.</li>
+        <li>Below 20 impressions, click-through rate cannot be judged reliably and is not trusted as a signal.</li>
+        <li>Static content attributes (word count, content type, last-updated date) are known before the prediction moment and are safe to use as features; next-month outcomes are not.</li>
+      </ul>
+
+      <h3>Features</h3>
+      <ul>
+        <li>Average search position</li>
+        <li>Click-through rate (20-impression floor)</li>
+        <li>Total impressions</li>
+        <li>Days since last content update</li>
+        <li>Word count / content type</li>
+      </ul>
+
+      <h3>Label</h3>
+      <p>The target is <strong>click growth</strong>: the change in a content item's total clicks from month T to month T+1. Features are drawn strictly from month T; the label comes from month T+1 — the two are never mixed. Predicted values are used to rank content items from highest to lowest expected opportunity.</p>
+
+      <h3>Baseline</h3>
+      <p>A hand-written scoring rule combining staleness, position quality, and CTR gap into a weighted score, with one reason code and one recommended action per page. This is the bar the trained model has to beat.</p>
+
+      <h3>Validation design</h3>
+      <p>Training pairs were pooled across sixteen month-to-month windows. An initial attempt to split by content item found that <strong>94% of items appeared in both the earlier and later time periods</strong> — a leakage risk. The split was rebuilt by <strong>client</strong> instead: 45 clients for training, 15 entirely unseen clients for validation, with zero client overlap.</p>
+
+      <h3>Leakage checks</h3>
+      <ol>
+        <li><strong>Future-dated updates.</strong> The content-updated-date field sometimes reflected an update that happened after the reporting date being compared against — meaning "days since update" was quietly using knowledge of the future. Fixed by treating staleness as unknown whenever the update date fell after the report date.</li>
+        <li><strong>Low-traffic CTR.</strong> Click-through rate computed on very low impression counts was being read as a confirmed signal rather than noise. Fixed with a 20-impression floor before trusting CTR.</li>
+        <li><strong>Item overlap across train/validation.</strong> A first-pass, item-level split shared 94% of items between train and validation. Fixed by splitting on client instead, verified to zero overlap.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="wrap">
+      <div class="section-head"><span class="section-num">§05</span><h2>Results</h2></div>
+      <p>Both methods were scored on the same 307,288-row validation set, covering 15 clients never seen during training.</p>
+
+      <div class="table-scroll">
+      <table class="metric-table">
+        <caption>Ranking precision — baseline rule vs. trained model</caption>
+        <thead>
+          <tr><th>Metric</th><th>Baseline (rule)</th><th>Trained model</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Precision@10 — any observed growth</td><td class="lose">0%</td><td class="win">50%</td></tr>
+          <tr><td>Precision@20 — any observed growth</td><td class="lose">5%</td><td class="win">35%</td></tr>
+          <tr><td>Precision@10 — grew by 5+ clicks</td><td class="lose">0%</td><td class="win">30%</td></tr>
+          <tr><td>Precision@20 — grew by 5+ clicks</td><td class="lose">0%</td><td class="win">25%</td></tr>
+          <tr><td>Model error (MAE, all validation rows)</td><td>—</td><td>2.32 clicks</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <figure>
+        <img src="assets/precision_comparison.png" alt="Bar chart comparing baseline and model precision across four thresholds — the model outperforms the baseline at every threshold, and the baseline scores zero at three of the four.">
+        <figcaption>Fig. 1 — Ranking precision, baseline vs. trained model, across four evaluation thresholds. The baseline scores 0% at three of four.</figcaption>
+      </figure>
+
+      <p>Most content items showed no click change at all month to month — the median observed growth in the validation set was exactly 0, with a small number of items swinging widely in either direction (−1,120 to +1,941 clicks). This is why the model's overall error rate (MAE) is a weak summary on its own: it mostly reflects correctly predicting "no change" for a typical page, not skill at finding the few pages that actually moved. Ranking precision is the more honest test of what this pipeline is actually for.</p>
+
+      <figure>
+        <img src="assets/top20_outcomes.png" alt="Scatter plot showing actual click growth for each method's top 20 picks — model picks are spread widely including large gains, baseline picks cluster tightly around zero.">
+        <figcaption>Fig. 2 — Actual outcomes for each method's own top-20 picks. Baseline picks (rust) cluster near zero; model picks (green) include the largest real gains in the set.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="assets/growth_distribution.png" alt="Histogram showing that most content items had zero click growth, with a small number of large positive and negative outliers.">
+        <figcaption>Fig. 3 — Distribution of observed click growth across the full validation set. Most pages don't move; the model's task is finding the ones that do.</figcaption>
+      </figure>
+
+      <p>The trained model appears to capture a real, generalizable pattern the hand-written rule does not: staleness and position alone are not sufficient to identify growth opportunity. The interaction between impression volume and CTR gap — something a fixed-weight rule cannot express — seems to matter more than any single threshold.</p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <div class="section-head"><span class="section-num">§06</span><h2>Limitations — what this cannot claim</h2></div>
+      <p>This work does not show that refreshing a page <em>causes</em> its clicks to grow. It shows that pages with certain measurable characteristics were more likely to see growth the following month, in this dataset, on these clients — an observed association, not a causal one. No refresh was actually performed or tested here.</p>
+
+      <div class="limit-grid">
+        <div class="limit-card">
+          <span class="tag">Scope of generalization</span>
+          <p>Because most content items persist across the full time range, a clean split required separating by <em>client</em>, not item. The model is shown to generalize to new clients — not necessarily to forecast a specific known page far into the future.</p>
+        </div>
+        <div class="limit-card">
+          <span class="tag">Coverage gap</span>
+          <p>Roughly two-thirds of content-item-days lack usable Search Console data. This analysis reflects GSC-connected, reporting content only — not a client's full content population.</p>
+        </div>
+        <div class="limit-card">
+          <span class="tag">Staleness reliability</span>
+          <p>About 84% of rows have unknown staleness, since the recorded update date sometimes reflects only a client's <em>current</em> content state, not what was true at each report date.</p>
+        </div>
+        <div class="limit-card">
+          <span class="tag">Precision, not certainty</span>
+          <p>Even the model's best result — 30% of top-10 picks showing meaningful growth — means 70% did not. This is decision-support, not a guarantee.</p>
+        </div>
+      </div>
+
+      <p>This work tested one modeling approach (gradient-boosted regression) against one hand-written baseline. It claims only that the model outperforms that specific baseline, on this specific validation split — not that it is the best possible approach.</p>
+    </div>
+  </section>
+
+  <section id="recs">
+    <div class="wrap">
+      <div class="section-head"><span class="section-num">§07</span><h2>Ranked recommendations</h2></div>
+      <p>A practical playbook for a content team acting on this work:</p>
+
+      <ol class="rank-list">
+        <li class="rank-item"><span class="rank-badge mono">1</span><div class="rank-body"><strong>Prioritize by the trained model's score, not the rule alone.</strong><span>On held-out clients, the model's top-10 was 5× more likely to surface real growth than the baseline; its top-20, 7× more likely.</span></div></li>
+        <li class="rank-item"><span class="rank-badge mono">2</span><div class="rank-body"><strong>Treat the top 10 as the highest-confidence candidates.</strong><span>30% showed meaningful growth (5+ clicks) after the fact — imperfect, but a real, measured hit rate.</span></div></li>
+        <li class="rank-item"><span class="rank-badge mono">3</span><div class="rank-body"><strong>Require 20+ monthly impressions before trusting CTR.</strong><span>Below that threshold, click-through rate is noise, not signal.</span></div></li>
+        <li class="rank-item"><span class="rank-badge mono">4</span><div class="rank-body"><strong>Treat staleness flags with caution.</strong><span>The update-date field is unreliable for most rows — spot-check pages flagged mainly for staleness before committing resources.</span></div></li>
+        <li class="rank-item"><span class="rank-badge mono">5</span><div class="rank-body"><strong>Re-validate periodically.</strong><span>Search performance patterns shift with seasonality and algorithm changes; treat this as a living tool, not a one-time judgment.</span></div></li>
+        <li class="rank-item"><span class="rank-badge mono">6</span><div class="rank-body"><strong>Always show the reason code with the score.</strong><span>A bare number invites blind trust; the underlying signal lets a human sanity-check the pick.</span></div></li>
+      </ol>
+
+      <h3>Sample of the ranked output</h3>
+      <div class="table-scroll">
+      <table>
+        <caption>Top of the baseline-scored queue — score, signal, reason code, action</caption>
+        <thead>
+          <tr><th>#</th><th>Content ID</th><th>Score</th><th>Position</th><th>CTR</th><th>Impr.</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hl"><td>1</td><td>content_3a6cca86…</td><td>88.7</td><td>3.2</td><td>0.00%</td><td>25</td><td class="reason">Stale, strong position, no clicks</td></tr>
+          <tr><td>2</td><td>content_42ce26be…</td><td>87.6</td><td>4.3</td><td>0.14%</td><td>4,411</td><td class="reason">Stale, strong position, high-confidence CTR gap</td></tr>
+          <tr><td>3</td><td>content_ee812ce3…</td><td>87.3</td><td>5.4</td><td>0.00%</td><td>21</td><td class="reason">Stale, decent position, thin traffic</td></tr>
+          <tr><td>4</td><td>content_fb428c6e…</td><td>83.8</td><td>4.1</td><td>1.02%</td><td>490</td><td class="reason">Stale, strong position, moderate CTR gap</td></tr>
+          <tr><td>5</td><td>content_bea86ce3…</td><td>83.4</td><td>6.6</td><td>0.03%</td><td>3,670</td><td class="reason">Stale, decent position, high-confidence CTR gap</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="stat-caption">All identifiers are pseudonymized hashes from the source dataset.</p>
+
+      <div class="callout">This is a decision-support tool, not an autonomous one — it narrows a large, unordered backlog into a short, evidence-ranked list for a person to review and act on.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer id="repro">
+  <div class="wrap">
+    <div class="section-head"><span class="section-num">§08</span><h2>Reproducibility</h2></div>
+    <ul class="repro-list">
+      <li><span class="k mono">Data contract</span><span>work/notebooks/w03_data_contract.ipynb</span></li>
+      <li><span class="k mono">Baseline rule</span><span>work/notebooks/w04_baseline_score.ipynb</span></li>
+      <li><span class="k mono">Capstone model</span><span>work/notebooks/capstone_model.ipynb</span></li>
+      <li><span class="k mono">Ranked output</span><span>work/outputs/baseline_action_score.csv (regenerated on run, not committed)</span></li>
+      <li><span class="k mono">Repo</span><span>See submission/paper_url.txt in the project repository</span></li>
+    </ul>
+
+    <div class="credit">
+      Built on the FlyRank ML Internship dataset — <a href="https://flyrank.ai">flyrank.ai</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
