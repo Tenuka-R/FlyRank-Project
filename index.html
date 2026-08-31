@@ -185,7 +185,7 @@
 
 <div class="topbar">
   <div class="topbar-inner">
-    <span class="brand"><strong>Search Intelligence</strong> · Capstone Paper</span>
+    <span class="brand">Capstone Paper</span>
     <nav class="toc">
       <a href="#data">Data</a>
       <a href="#method">Method</a>
@@ -200,20 +200,19 @@
 <header class="hero">
   <div class="wrap">
     <span class="eyebrow">Refresh/Content Opportunity Scoring</span>
-    <h1>Ranking the REFRESH backlog: a model that finds real growth, not just old pages</h1>
-    <p class="dek">A hand-written scoring rule and a trained model were both asked to rank a large backlog of underperforming pages. Only one of them found pages that actually grew afterward.</p>
-
+    <h1>Ranking the refresh backlog: a system that finds real growth opportunity</h1>
+    <p class="dek">A hand-written rule and a trained model were asked to rank a large pile of underperforming pages. On held-out clients, the trained mdoel found substantially more pages that grew afterward.</p>
     <div class="stat-reveal">
       <div class="stat-cell decline">
-        <span class="stat-label">Baseline rule · top 10</span>
+        <span class="stat-label">Baseline rule - top 10</span>
         <span class="stat-num mono">0%</span>
       </div>
       <div class="stat-cell signal">
-        <span class="stat-label">Trained model · top 10</span>
+        <span class="stat-label">Trained model - top 10</span>
         <span class="stat-num mono">50%</span>
       </div>
     </div>
-    <p class="stat-caption">Share of each method's top-10 picks that showed any real click growth the following month, measured on 15 clients held out entirely from training.</p>
+    <p class="stat-caption">Share of each method's top 10 picks that showed any observed click growth the following month, measured on 15 clients completely held out from training</p>
   </div>
 </header>
 
@@ -221,14 +220,23 @@
 
   <section id="abstract">
     <div class="wrap">
-      <div class="section-head"><span class="section-num">§01</span><h2>Abstract</h2></div>
-      <p class="lede">TEST CONTENT teams accumulate far more underperforming pages than they can act on. This work asks whether a page's search signals — ranking position, click-through rate, traffic volume, and staleness — can be used to rank that backlog by real refresh opportunity, and whether a trained model can do this better than a simple hand-written rule. Using pseudonymized Search Console and Analytics data from the FlyRank warehouse, a gradient-boosted regression model was trained to predict next-month click growth from current-month signals, validated on 15 clients never seen during training. The baseline rule's top-ranked pages showed almost no real growth (0–5% precision across thresholds); the trained model's top-ranked pages showed real growth 3–10× more often. The result is a ranked, reason-coded action list — not a proof that refreshing causes growth, but decision-support evidence for prioritizing where to look first.</p>
+      <div class="section-head"><span class="section-num">01</span><h2>Abstract</h2></div>
+      <p class="lede">Content teams accumulate far more underperforming pages than they can act on. 
+        This work asks whether a page's search signals — ranking position, click-through rate, 
+        traffic volume, and staleness — can be used to rank that backlog by real refresh opportunity, 
+        and whether a trained model can do this better than a simple hand-written rule. 
+        Using pseudonymized Search Console and Analytics data from the FlyRank warehouse, 
+        a regression model was trained to predict next month click growth from current month signals, 
+        validated on 15 clients never seen during training. The baseline rule's top-ranked pages showed 
+        almost no real growth (0-5% precision across thresholds); the trained model's top-ranked pages 
+        showed real growth 3–10× more often. The result is a ranked, reason-coded action list — not a 
+        proof that refreshing causes growth, but decision-support evidence for prioritizing where to look first.</p>
     </div>
   </section>
 
   <section id="intro">
     <div class="wrap">
-      <div class="section-head"><span class="section-num">§02</span><h2>The question</h2></div>
+      <div class="section-head"><span class="section-num">02</span><h2>The question</h2></div>
       <p>Which underperforming content pages should be prioritized for a refresh, and how much click growth can realistically be expected if a team gets to them?</p>
       <p>A content team managing hundreds or thousands of pages cannot refresh all of them at once. What they need is not a longer list — it's an <em>ordered</em> one, with a reason attached to each pick, tested against what actually happened rather than trusted on intuition alone.</p>
       <div class="callout"><strong>The decision this supports:</strong> given a pile of pages that look stale or underperforming, which ones are worth a team's limited time first — and does the method used to rank them actually hold up against real outcomes?</div>
@@ -237,8 +245,8 @@
 
   <section id="data">
     <div class="wrap">
-      <div class="section-head"><span class="section-num">§03</span><h2>Data</h2></div>
-      <p>This work uses the <strong>FlyRank Internship Warehouse</strong>, a gated, pseudonymized Hugging Face dataset built on Google Search Console and Google Analytics 4 data, structured as a star schema.</p>
+      <div class="section-head"><span class="section-num">03</span><h2>Data</h2></div>
+      <p>This work uses the <strong>FlyRank Internship Warehouse (v20260703)</strong>, a gated, pseudonymized Hugging Face dataset built on Google Search Console and Google Analytics 4 data, structured as a star schema.</p>
       <h3>Tables used</h3>
       <ul>
         <li><span class="mono">fact_content_daily_performance</span> — daily search performance (impressions, clicks, average position) per content item, per client.</li>
@@ -258,7 +266,7 @@
 
   <section id="method">
     <div class="wrap">
-      <div class="section-head"><span class="section-num">§04</span><h2>Methodology</h2></div>
+      <div class="section-head"><span class="section-num">04</span><h2>Methodology</h2></div>
 
       <h3>Assumptions</h3>
       <ul>
@@ -296,7 +304,7 @@
 
   <section id="results">
     <div class="wrap">
-      <div class="section-head"><span class="section-num">§05</span><h2>Results</h2></div>
+      <div class="section-head"><span class="section-num">05</span><h2>Results</h2></div>
       <p>Both methods were scored on the same 307,288-row validation set, covering 15 clients never seen during training.</p>
 
       <div class="table-scroll">
@@ -338,7 +346,7 @@
 
   <section id="limits">
     <div class="wrap">
-      <div class="section-head"><span class="section-num">§06</span><h2>Limitations — what this cannot claim</h2></div>
+      <div class="section-head"><span class="section-num">06</span><h2>Limitations — what this cannot claim</h2></div>
       <p>This work does not show that refreshing a page <em>causes</em> its clicks to grow. It shows that pages with certain measurable characteristics were more likely to see growth the following month, in this dataset, on these clients — an observed association, not a causal one. No refresh was actually performed or tested here.</p>
 
       <div class="limit-grid">
@@ -366,7 +374,7 @@
 
   <section id="recs">
     <div class="wrap">
-      <div class="section-head"><span class="section-num">§07</span><h2>Ranked recommendations</h2></div>
+      <div class="section-head"><span class="section-num">07</span><h2>Ranked recommendations</h2></div>
       <p>A practical playbook for a content team acting on this work:</p>
 
       <ol class="rank-list">
