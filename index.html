@@ -200,9 +200,12 @@
 <header class="hero">
   <div class="wrap">
     <span class="eyebrow">Refresh/Content Opportunity Scoring</span>
-    <h1>Ranking the refresh backlog: a system that finds real growth opportunity</h1>
-    <p class="dek">A hand-written rule and a trained model were asked to rank a large pile of underperforming pages. 
-    On held-out clients, the trained mdoel found substantially more pages that grew afterward.
+    <h1>
+      Ranking the refresh backlog: a system that finds real growth opportunity
+    </h1>
+    <p class="dek">
+      A hand-written rule and a trained model were asked to rank a large pile of underperforming pages. 
+      On held-out clients, the trained mdoel found substantially more pages that grew afterward.
     </p>
     <div class="stat-reveal">
       <div class="stat-cell decline">
@@ -214,8 +217,9 @@
         <span class="stat-num mono">50%</span>
       </div>
     </div>
-    <p class="stat-caption">Share of each method's top 10 picks that showed any observed 
-    click growth the following month, measured on 15 clients completely held out from training
+    <p class="stat-caption">
+      Share of each method's top 10 picks that showed any observed 
+      click growth the following month, measured on 15 clients completely held out from training
     </p>
   </div>
 </header>
@@ -225,16 +229,17 @@
   <section id="abstract">
     <div class="wrap">
       <div class="section-head"><span class="section-num">01</span><h2>Abstract</h2></div>
-      <p class="lede">Content teams accumulate far more underperforming pages than they can act on. 
-      This work asks whether a page's search signals — ranking position, click-through rate, 
-      traffic volume, and staleness — can be used to rank that backlog by real refresh opportunity, 
-      and whether a trained model can do this better than a simple hand-written rule. 
-      Using pseudonymized Search Console and Analytics data from the FlyRank warehouse, 
-      a regression model was trained to predict next month click growth from current month signals, 
-      validated on 15 clients never seen during training. The baseline rule's top-ranked pages showed 
-      almost no real growth (0-5% precision across thresholds); the trained model's top-ranked pages 
-      showed real growth 3–10× more often. The result is a ranked, reason-coded action list — not a 
-      proof that refreshing causes growth, but decision-support evidence for prioritizing where to look first.
+      <p class="lede">
+        Content teams accumulate far more underperforming pages than they can act on. 
+        This work asks whether a page's search signals — ranking position, click-through rate, 
+        traffic volume, and staleness — can be used to rank that backlog by real refresh opportunity, 
+        and whether a trained model can do this better than a simple hand-written rule. 
+        Using pseudonymized Search Console and Analytics data from the FlyRank warehouse, 
+        a regression model was trained to predict next month click growth from current month signals, 
+        validated on 15 clients never seen during training. The baseline rule's top-ranked pages showed 
+        almost no real growth (0-5% precision across thresholds); the trained model's top-ranked pages 
+        showed real growth 3–10× more often. The result is a ranked, reason-coded action list — not a 
+        proof that refreshing causes growth, but decision-support evidence for prioritizing where to look first.
     </p>
     </div>
   </section>
@@ -242,15 +247,17 @@
   <section id="intro">
     <div class="wrap">
       <div class="section-head"><span class="section-num">02</span><h2>The question</h2></div>
-      <p>Which underperforming content pages should be prioritized for a refresh, and how much 
-      click growth can realistically be expected if a team gets to them?</p>
-      <p>A content team managing hundreds or thousands of pages cannot refresh 
-      all of them at once. What they need is not a longer list — it's an <em>ordered</em> one, 
-      with a reason attached to each pick, tested against what actually happened rather than trusted on intuition alone.
+      <p>
+        Which underperforming content pages should be prioritized for a refresh, and how much 
+        click growth can realistically be expected if a team gets to them?</p>
+      <p>
+        A content team managing hundreds or thousands of pages cannot refresh 
+        all of them at once. What they need is not a longer list — it's an <em>ordered</em> one, 
+        with a reason attached to each pick, tested against what actually happened rather than trusted on intuition alone.
       </p>
       <div class="callout"><strong>The decision this supports:</strong> given a pile of pages 
-      that look stale or underperforming, which ones are worth a team's limited time first — 
-      and does the method used to rank them actually hold up against real outcomes?
+        that look stale or underperforming, which ones are worth a team's limited time first — 
+        and does the method used to rank them actually hold up against real outcomes?
       </div>
     </div>
   </section>
@@ -258,21 +265,28 @@
   <section id="data">
     <div class="wrap">
       <div class="section-head"><span class="section-num">03</span><h2>Data</h2></div>
-      <p>This work uses the <strong>FlyRank Internship Warehouse (v20260703)</strong>, 
-      a gated, pseudonymized Hugging Face dataset built on Google Search Console and
-      Google Analytics 4 data, structured as a star schema.
+      <p>
+        This work uses the <strong>FlyRank Internship Warehouse (relase: v20260703)</strong>, 
+        a gated, pseudonymized Hugging Face dataset built on Google Search Console and
+        Google Analytics 4 data, structured as a star schema.
     </p>
       <h3>Tables used</h3>
       <ul>
         <li><span class="mono">fact_content_daily_performance</span> — daily search performance (impressions, clicks, average position) per content item, per client.</li>
         <li><span class="mono">dim_content</span> — static content attributes (word count, content type, last-updated date).</li>
       </ul>
+      <h3> Analytical grain</h3>
+      <p>
+        Each observation represents one content item per client per month.
+        The features describe information at month T and the target is to increase the clicks in month T+1.
+      </p>
       <h3>Date windows</h3>
-      <p>Monthly partitions span January 2025 through June 2026. 
-      Training and validation used month-pairs from January 2025 through May 2026, 
-      pooled across 45 training clients and 15 held-out validation clients. 
+      <p>
+        Monthly partitions span January 2025 through June 2026. 
+        Training and validation used month-pairs from January 2025 through May 2026, 
+        pooled across 45 training clients and 15 held-out validation clients. 
       <strong>June 2026 is reserved as a sealed test window</strong> and 
-      was not used anywhere in feature development, training, or validation.
+        was not used anywhere in feature development, training, or validation.
       </p>
       <h3>Exclusions</h3>
       <ul>
@@ -280,10 +294,11 @@
           This means the analysis reflects GSC-connected, reporting content only, not a client's full content population.
         </li>
         <li>Query-level data was excluded to keep one consistent grain (one content item, one time period) throughout.</li>
-        <li>Click-through rate was only trusted above a 20-impression floor; below that, CTR is statistical noise, not a signal.</li>
+        <li>For the baseline scoring rule, CTR was only used when monthly impressions were at least 20.</li>
       </ul>
-      <p>All client, content, query, and URL identifiers are pseudonymized hashes provided by the dataset. 
-      No real client names, domains, URLs, or private queries appear anywhere in this work.
+      <p>
+        All client, content, query, and URL identifiers are pseudonymized hashes provided by the dataset. 
+        No real client names, domains, URLs, or private queries appear anywhere in this work.
       </p>
     </div>
   </section>
@@ -297,17 +312,17 @@
         <li>A page's search signals in a given month contain enough information to anticipate whether it gains or loses clicks the next month.</li>
         <li>Below 20 impressions, click-through rate cannot be judged reliably and is not trusted as a signal.</li>
         <li>Static content attributes (word count, content type, last-updated date) are
-        known before the prediction moment and are safe to use as features; next-month outcomes are not.
+          known before the prediction moment and are safe to use as features; next-month outcomes are not.
         </li>
       </ul>
 
       <h3>Features</h3>
       <ul>
         <li>Average search position</li>
-        <li>Click-through rate (20-impression floor)</li>
+        <li>Click-through rate</li>
         <li>Total impressions</li>
         <li>Days since last content update</li>
-        <li>Word count / content type</li>
+        <li>Word count</li>
       </ul>
 
       <h3>Label</h3>
@@ -316,29 +331,37 @@
       Predicted values are used to rank content items from highest to lowest expected opportunity.
       </p>
 
+      <h3>Model</h3>
+      <p>
+        <code>scikit-learn's GradientBoostingRegressor</code> was trained using
+        the 5 features mentioned above along with default hyperparameters.
+        Missing feature values were replaced with 0 before training or prediction.
+      </p>
+
       <h3>Baseline</h3>
-      <p>A hand-written scoring rule combining staleness, position quality, and CTR gap into a weighted score, 
-      with one reason code and one recommended action per page. This is the bar the trained model has to beat.
+      <p>
+        A fixed weighted scoring rule that combines 40% staleness, 30% position quality and 30% CTR gap . 
       </p>
 
       <h3>Validation design</h3>
-      <p>Training pairs were pooled across sixteen month-to-month windows. An initial attempt to split by content 
-      item found that <strong>94% of items appeared in both the earlier and later time periods</strong> — 
-      a leakage risk. The split was rebuilt by <strong>client</strong> instead: 45 clients for training, 1
-      5 entirely unseen clients for validation, with zero client overlap.
+      <p>
+        Training pairs were pooled across sixteen month-to-month windows. An initial attempt to split by content 
+        item found that <strong>94% of items appeared in both the earlier and later time periods</strong> — 
+        a leakage risk. The split was rebuilt by <strong>client</strong> instead: 45 clients for training, 1
+        5 entirely unseen clients for validation, with zero client overlap.
       </p>
 
       <h3>Leakage checks</h3>
       <ol>
         <li><strong>Future-dated updates.</strong> The content-updated-date field sometimes reflected an update 
-        that happened after the reporting date being compared against — meaning "days since update" was quietly 
-        using knowledge of the future. Fixed by treating staleness as unknown whenever the update date fell after the report date.
+          that happened after the reporting date being compared against — meaning "days since update" was quietly 
+          using knowledge of the future. Fixed by treating staleness as unknown whenever the update date fell after the report date.
         </li>
-        <li><strong>Low-traffic CTR.</strong> Click-through rate computed on very low impression counts was being read as a 
-        confirmed signal rather than noise. Fixed with a 20-impression floor before trusting CTR.
+        <li><strong>Low-traffic CTR.</strong> Click-through rate from very low impression counts were treated as unstable.
+          Consequently, the hand-written baseline rule applies a 20-impression minimum threshold. 
         </li>
         <li><strong>Item overlap across train/validation.</strong> A first-pass, item-level split shared 94% of 
-        items between train and validation. Fixed by splitting on client instead, verified to zero overlap.
+          items between train and validation. Fixed by splitting on client instead, verified to zero overlap.
         </li>
       </ol>
     </div>
@@ -369,21 +392,20 @@
         <img src="assets/precision_comparison.png" 
         alt="Bar chart comparing baseline and model precision across four thresholds — the model outperforms the baseline at every threshold, and the baseline scores zero at three of the four.">
         <figcaption>Fig. 1 — Ranking precision, baseline vs. trained model, across four evaluation thresholds. 
-        The baseline scores 0% at three of four.
+          The baseline scores 0% at three of four.
         </figcaption>
       </figure>
 
       <p>Most content items showed no click change at all month to month — the median observed growth in the validation set was exactly 0, 
-      with a small number of items swinging widely in either direction (−1,120 to +1,941 clicks). This is why the model's overall error rate (MAE) 
-      is a weak summary on its own: it mostly reflects correctly predicting "no change" for a typical page, not skill at finding the few pages that actually moved. 
-      Ranking precision is the more honest test of what this pipeline is actually for.
+        with a small number of items swinging in either direction (−1,120 to +1,941 clicks). The model's MAE of 2.32 is therefore a useful 
+        error summary but not enough to judge the ranking task.
       </p>
 
       <figure>
         <img src="assets/top20_outcomes.png" 
         alt="Scatter plot showing actual click growth for each method's top 20 picks — model picks are spread widely including large gains, baseline picks cluster tightly around zero.">
         <figcaption>Fig. 2 — Actual outcomes for each method's own top-20 picks. Baseline picks (rust) cluster near zero; model picks (green) include 
-        the largest real gains in the set.
+          the largest real gains in the set.
       </figcaption>
       </figure>
 
@@ -391,13 +413,18 @@
         <img src="assets/growth_distribution.png" 
         alt="Histogram showing that most content items had zero click growth, with a small number of large positive and negative outliers.">
         <figcaption>Fig. 3 — Distribution of observed click growth across the full validation set. Most pages don't move; 
-        the model's task is finding the ones that do.
+          the model's task is finding the ones that do.
       </figcaption>
       </figure>
 
       <p>The trained model appears to capture a real, generalizable pattern the hand-written rule does not: 
-      staleness and position alone are not sufficient to identify growth opportunity. The interaction between impression 
-      volume and CTR gap — something a fixed-weight rule cannot express — seems to matter more than any single threshold.
+        staleness and position alone are not sufficient to identify growth opportunity. The interaction between impression 
+        volume and CTR gap — something a fixed-weight rule cannot express — seems to matter more than any single threshold.
+      </p>
+      <p>
+        The trained mdoel outperformed the baseline across the ranking metrics tested. This suggests that combining 
+        the signals with a non-linear model can result in a more reliable ranking than a fixed-weight rule. 
+        The model cannot specify which features were responsible for the differences.
       </p>
     </div>
   </section>
@@ -406,42 +433,42 @@
     <div class="wrap">
       <div class="section-head"><span class="section-num">06</span><h2>Limitations — what this cannot claim</h2></div>
       <p>This work does not show that refreshing a page <em>causes</em> its clicks to grow. 
-      It shows that pages with certain measurable characteristics were more likely to see growth the following month, 
-      in this dataset, on these clients — an observed association, not a causal one. 
-      No refresh was actually performed or tested here.
+        It shows that pages with certain measurable characteristics were more likely to see growth the following month, 
+        in this dataset, on these clients — an observed association, not a causal one. 
+        No refresh was actually performed or tested here.
       </p>
 
       <div class="limit-grid">
         <div class="limit-card">
           <span class="tag">Scope of generalization</span>
           <p>Because most content items persist across the full time range, a clean split required separating 
-          by <em>client</em>, not item. The model is shown to generalize to new clients — 
-          not necessarily to forecast a specific known page far into the future.
+            by <em>client</em>, not item. The model is shown to generalize to new clients — 
+            not necessarily to forecast a specific known page far into the future.
           </p>
         </div>
         <div class="limit-card">
           <span class="tag">Coverage gap</span>
           <p>Roughly two-thirds of content-item-days lack usable Search Console data. 
-          This analysis reflects GSC-connected, reporting content only — not a client's full content population.
+            This analysis reflects GSC-connected, reporting content only — not a client's full content population.
           </p>
         </div>
         <div class="limit-card">
           <span class="tag">Staleness reliability</span>
           <p>About 84% of rows have unknown staleness, since the recorded update date sometimes reflects 
-          only a client's <em>current</em> content state, not what was true at each report date.
+            only a client's <em>current</em> content state, not what was true at each report date.
           </p>
         </div>
         <div class="limit-card">
           <span class="tag">Precision, not certainty</span>
           <p>Even the model's best result — 30% of top-10 picks showing meaningful growth — means 70% did not.
-          This is decision-support, not a guarantee.
+            This is decision-support, not a guarantee.
           </p>
         </div>
       </div>
 
       <p>This work tested one modeling approach (gradient-boosted regression) against one hand-written baseline. 
-      It claims only that the model outperforms that specific baseline, on this specific validation split — not 
-      that it is the best possible approach.
+        It claims only that the model outperforms that specific baseline, on this specific validation split — not 
+        that it is the best possible approach.
       </p>
     </div>
   </section>
@@ -452,9 +479,11 @@
       <p>A practical playbook for a content team acting on this work:</p>
 
       <ol class="rank-list">
-        <li class="rank-item"><span class="rank-badge mono">1</span><div class="rank-body"><strong>Prioritize by the trained model's score, not the rule alone.</strong><span>On held-out clients, the model's top-10 was 5× more likely to surface real growth than the baseline; its top-20, 7× more likely.</span></div></li>
-        <li class="rank-item"><span class="rank-badge mono">2</span><div class="rank-body"><strong>Treat the top 10 as the highest-confidence candidates.</strong><span>30% showed meaningful growth (5+ clicks) after the fact — imperfect, but a real, measured hit rate.</span></div></li>
-        <li class="rank-item"><span class="rank-badge mono">3</span><div class="rank-body"><strong>Require 20+ monthly impressions before trusting CTR.</strong><span>Below that threshold, click-through rate is noise, not signal.</span></div></li>
+        <li class="rank-item"><span class="rank-badge mono">1</span><div class="rank-body"><strong>Prioritize by the trained model's score, not the rule alone.</strong><span>On held-out clients, the model's top 10 pages contained observed click growth in 50% of cases, compared with 0% for the baseline.
+          At the top 20, the corresponding figures were 35% and 5%.
+        </span></div></li>
+        <li class="rank-item"><span class="rank-badge mono">2</span><div class="rank-body"><strong>Treat the top 10 as the highest-confidence candidates.</strong><span>30% of the model's top 10 showed growth of at least 5 clicks in the following month.</span></div></li>
+        <li class="rank-item"><span class="rank-badge mono">3</span><div class="rank-body"><strong>Require 20+ monthly impressions before using CTR in the baseline.</strong><span>Below that threshold, CTR was treated as too unstable for a trusted signal..</span></div></li>
         <li class="rank-item"><span class="rank-badge mono">4</span><div class="rank-body"><strong>Treat staleness flags with caution.</strong><span>The update-date field is unreliable for most rows — spot-check pages flagged mainly for staleness before committing resources.</span></div></li>
         <li class="rank-item"><span class="rank-badge mono">5</span><div class="rank-body"><strong>Re-validate periodically.</strong><span>Search performance patterns shift with seasonality and algorithm changes; treat this as a living tool, not a one-time judgment.</span></div></li>
         <li class="rank-item"><span class="rank-badge mono">6</span><div class="rank-body"><strong>Always show the reason code with the score.</strong><span>A bare number invites blind trust; the underlying signal lets a human sanity-check the pick.</span></div></li>
@@ -486,13 +515,24 @@
 
 <footer id="repro">
   <div class="wrap">
-    <div class="section-head"><span class="section-num">§08</span><h2>Reproducibility</h2></div>
+    <div class="section-head"><span class="section-num">08</span><h2>Reproducibility</h2></div>
+
     <ul class="repro-list">
-      <li><span class="k mono">Data contract</span><span>work/notebooks/w03_data_contract.ipynb</span></li>
-      <li><span class="k mono">Baseline rule</span><span>work/notebooks/w04_baseline_score.ipynb</span></li>
-      <li><span class="k mono">Capstone model</span><span>work/notebooks/capstone_model.ipynb</span></li>
-      <li><span class="k mono">Ranked output</span><span>work/outputs/baseline_action_score.csv (regenerated on run, not committed)</span></li>
-      <li><span class="k mono">Repo</span><span>See submission/paper_url.txt in the project repository</span></li>
+      <li><span class="k mono">Data contract</span>
+        <a href="https://github.com/Tenuka-R/FlyRank-starter/blob/main/work/notebooks/w03_data_contract.ipynb">w03_data_contract.ipynb</a>
+      </li>
+
+      <li><span class="k mono">Baseline score</span>
+        <a href="https://github.com/Tenuka-R/FlyRank-starter/blob/main/work/notebooks/w04_baseline_score.ipynb">w04_baseline_score.ipynb</a>
+      </li>
+
+      <li><span class="k mono">Capstone model</span>
+        <a href="https://github.com/Tenuka-R/FlyRank-starter/blob/main/work/notebooks/capstone.ipynb">capstone.ipynb</a>
+      </li>
+
+      <li><span class="k mono">My repo</span>
+        <a href="https://github.com/Tenuka-R/FlyRank-starter/blob/main">Project repository</a>
+      </li>
     </ul>
 
     <div class="credit">
